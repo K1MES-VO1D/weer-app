@@ -38,6 +38,10 @@ async function load(place) {
 async function coverFor(place) {
   if (place.name !== "Mijn locatie") {
     try {
+      const u = await unsplashFor(place.name);
+      if (u) return u;
+    } catch { /* val terug op Wikipedia */ }
+    try {
       const r = await (await fetch("https://nl.wikipedia.org/api/rest_v1/page/summary/" +
         encodeURIComponent(place.name))).json();
       const src = r.originalimage && r.originalimage.width < 4000 ? r.originalimage.source : r.thumbnail && r.thumbnail.source;
@@ -52,6 +56,20 @@ async function coverFor(place) {
     .sort((a, b) => a.index - b.index);
   if (pages[0]) return { src: pages[0].thumbnail.source, credit: pages[0].title };
   return commonsFor(place.name);
+}
+
+// Unsplash (stockfoto's): vereist een gratis Access Key in www/config.js.
+async function unsplashFor(name) {
+  const key = window.CONFIG && window.CONFIG.UNSPLASH_KEY;
+  if (!key) return null;
+  const r = await (await fetch("https://api.unsplash.com/search/photos?per_page=1&orientation=portrait&query=" +
+    encodeURIComponent(name + " city"), { headers: { Authorization: "Client-ID " + key } })).json();
+  const p = r.results && r.results[0];
+  if (!p) return null;
+  // Unsplash-richtlijnen: download melden en fotograaf vermelden
+  fetch(p.links.download_location, { headers: { Authorization: "Client-ID " + key } }).catch(() => {});
+  return { src: p.urls.regular, credit: p.user.name, source: "Unsplash",
+    url: p.user.links.html + "?utm_source=weer_app&utm_medium=referral" };
 }
 
 // Laatste redmiddel: vrij te gebruiken foto's van Wikimedia Commons (liggend, JPEG).
@@ -90,7 +108,16 @@ async function loadCover(place) {
     if (token !== coverToken) return;
     hero.style.setProperty("--cover", "url('" + cover.src + "')");
     hero.classList.add("photo");
-    $("credit").textContent = "© Wikipedia · " + cover.credit;
+    const credit = $("credit");
+    credit.textContent = "";
+    if (cover.url) {
+      const a = document.createElement("a");
+      a.href = cover.url; a.target = "_blank"; a.rel = "noopener"; a.style.color = "inherit";
+      a.textContent = cover.credit;
+      credit.append("Foto: ", a, " / " + cover.source);
+    } else {
+      credit.textContent = "© Wikipedia · " + cover.credit;
+    }
   } catch {
     if (token !== coverToken) return;
     hero.style.removeProperty("--cover");

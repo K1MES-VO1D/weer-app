@@ -30,6 +30,10 @@ SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 yes | "$SDKMANAGER" --licenses >/dev/null || true
 "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
 
+if [ -n "${UNSPLASH_KEY:-}" ]; then
+  echo "window.CONFIG = { UNSPLASH_KEY: \"$UNSPLASH_KEY\" };" > www/config.js
+fi
+
 echo "==> npm dependencies"
 npm install --no-audit --no-fund
 
