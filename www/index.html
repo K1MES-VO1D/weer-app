@@ -35,20 +35,31 @@
     </section>
 
     <section class="panel">
-      <div class="row">
-        <div class="minmax">
-          <small>Max</small><b id="max">--°</b>
-          <small>Min</small><b id="min">--°</b>
+      <div class="card summary">
+        <div class="row">
+          <div class="minmax">
+            <span><small>Max</small><b id="max">--°</b></span>
+            <span><small>Min</small><b id="min">--°</b></span>
+          </div>
+          <div class="date" id="date"></div>
         </div>
-        <div class="date" id="date"></div>
+        <div class="today"><span id="todayIcon">☁️</span><span id="todayText">Vandaag: --</span></div>
       </div>
-      <div class="today"><span id="todayIcon">☁️</span><span id="todayText">Vandaag: --</span></div>
 
-      <button class="link" id="hourlyBtn">📊 Per uur <span class="arrow">➜</span></button>
-      <div class="hourly" id="hourly" hidden></div>
+      <div class="card">
+        <h3>Per uur</h3>
+        <div class="hourly" id="hourly"></div>
+      </div>
 
-      <h3>Komende dagen</h3>
-      <ul class="daily" id="daily"></ul>
+      <div class="card">
+        <h3>Details</h3>
+        <div class="details" id="details"></div>
+      </div>
+
+      <div class="card">
+        <h3>Komende dagen</h3>
+        <ul class="daily" id="daily"></ul>
+      </div>
     </section>
   </main>
   <script src="config.js"></script>

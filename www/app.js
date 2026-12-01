@@ -25,8 +25,10 @@ async function load(place) {
   $("city").textContent = place.name;
   loadCover(place);
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + place.lat + "&longitude=" + place.lon +
-    "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day" +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7";
+    "&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m" +
+    "&hourly=temperature_2m,weather_code,is_day,precipitation_probability" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset" +
+    "&timezone=auto&forecast_days=7";
   try {
     render(await (await fetch(url)).json());
   } catch {
@@ -146,16 +148,29 @@ function render(d) {
 
   const h = d.hourly, start = Math.max(0, h.time.indexOf(c.time.slice(0, 13) + ":00"));
   $("hourly").innerHTML = h.time.slice(start, start + 24).map((time, i) => {
-    const k = start + i, w = info(h.weather_code[k]);
-    return "<div><small>" + time.slice(11, 16) + "</small><span>" + (h.is_day[k] ? w[1] : w[2]) +
-      "</span><b>" + Math.round(h.temperature_2m[k]) + "°</b></div>";
+    const k = start + i, w = info(h.weather_code[k]), pop = h.precipitation_probability[k];
+    return "<div><small>" + (i ? time.slice(11, 16) : "Nu") + "</small><span>" + (h.is_day[k] ? w[1] : w[2]) +
+      "</span><em>" + (pop > 0 ? "💧" + pop + "%" : "") + "</em><b>" + Math.round(h.temperature_2m[k]) + "°</b></div>";
   }).join("");
 
+  const dirs = ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"];
+  const tiles = [
+    ["Voelt als", Math.round(c.apparent_temperature) + "°"],
+    ["Wind", Math.round(c.wind_speed_10m) + " km/u " + dirs[Math.round(c.wind_direction_10m / 45) % 8]],
+    ["Luchtvochtigheid", c.relative_humidity_2m + "%"],
+    ["Neerslagkans", t.precipitation_probability_max[0] + "%"],
+    ["UV-index", Math.round(t.uv_index_max[0])],
+    ["Zon op / onder", t.sunrise[0].slice(11, 16) + " / " + t.sunset[0].slice(11, 16)],
+  ];
+  $("details").innerHTML = tiles.map(([k, v]) => "<div><small>" + k + "</small><b>" + v + "</b></div>").join("");
+
+  const lo = Math.min(...t.temperature_2m_min), hi = Math.max(...t.temperature_2m_max), span = hi - lo || 1;
   $("daily").innerHTML = t.time.map((day, i) => {
     const dt = new Date(day + "T12:00"), w = info(t.weather_code[i]);
-    return "<li><span>" + (i ? DAYS[dt.getDay()] + " " + dt.getDate() : "Vandaag") + "</span><span>" +
-      w[1] + "</span><span>" + w[0] + "</span><span><b>" + Math.round(t.temperature_2m_max[i]) +
-      "°</b><span class='lo'>" + Math.round(t.temperature_2m_min[i]) + "°</span></span></li>";
+    const left = (t.temperature_2m_min[i] - lo) / span * 100, width = (t.temperature_2m_max[i] - t.temperature_2m_min[i]) / span * 100;
+    return "<li><span>" + (i ? DAYS[dt.getDay()] + " " + dt.getDate() : "Vandaag") + "</span><span title='" + w[0] + "'>" + w[1] +
+      "</span><span class='lo'>" + Math.round(t.temperature_2m_min[i]) + "°</span><div class='bar'><i style='left:" +
+      left + "%;width:" + Math.max(width, 6) + "%'></i></div><span class='hi'>" + Math.round(t.temperature_2m_max[i]) + "°</span></li>";
   }).join("");
 }
 
@@ -210,7 +225,6 @@ $("hero").addEventListener("contextmenu", (e) => e.preventDefault());
 
 $("searchBtn").onclick = () => { $("search").hidden = !$("search").hidden; $("searchInput").focus(); };
 $("locBtn").onclick = locate;
-$("hourlyBtn").onclick = () => { $("hourly").hidden = !$("hourly").hidden; };
 $("menuBtn").onclick = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
 $("dots").innerHTML = "<i class='on'></i><i></i><i></i><i></i><i></i>";
 
