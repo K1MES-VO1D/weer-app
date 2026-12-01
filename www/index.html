@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1d4d">
+  <title>Weer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <section class="hero" id="hero">
+      <div class="layer blur"></div>
+      <div class="layer sharp"></div>
+      <div class="bokeh" id="bokeh"></div>
+      <header class="topbar">
+        <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div class="dots" id="dots"></div>
+        <button class="icon-btn" id="searchBtn" aria-label="Zoeken">🔍</button>
+        <button class="icon-btn" id="locBtn" aria-label="Mijn locatie">◎</button>
+      </header>
+
+      <div class="search" id="search" hidden>
+        <input id="searchInput" type="search" placeholder="Zoek een plaats…" autocomplete="off">
+        <ul id="results"></ul>
+      </div>
+
+      <div class="current">
+        <div class="temp"><span id="temp">--</span><sup>°C</sup></div>
+        <div class="cond"><span id="condIcon">☀️</span><span id="condText">Laden…</span></div>
+        <div class="city" id="city"></div>
+        <div class="hint">Houd lang ingedrukt om een locatie in te vullen</div>
+      </div>
+      <span class="credit" id="credit"></span>
+    </section>
+
+    <section class="panel">
+      <div class="row">
+        <div class="minmax">
+          <small>Max</small><b id="max">--°</b>
+          <small>Min</small><b id="min">--°</b>
+        </div>
+        <div class="date" id="date"></div>
+      </div>
+      <div class="today"><span id="todayIcon">☁️</span><span id="todayText">Vandaag: --</span></div>
+
+      <button class="link" id="hourlyBtn">📊 Per uur <span class="arrow">➜</span></button>
+      <div class="hourly" id="hourly" hidden></div>
+
+      <h3>Komende dagen</h3>
+      <ul class="daily" id="daily"></ul>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "weer-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nederlandse weer-app (Open-Meteo) als Android APK via Capacitor",
+  "scripts": {
+    "serve": "npx --yes http-server www -p 8080 -c-1",
+    "build:apk": "./build-apk.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "appId": "nl.example.weer",
+  "appName": "Weer",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
