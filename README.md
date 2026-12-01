@@ -16,6 +16,13 @@ https://unsplash.com/developers en zet die in `www/config.js` (`UNSPLASH_KEY`), 
 npm run serve   # http://localhost:8080
 ```
 
+## Hosten in Termux
+```
+curl -fsSL https://raw.githubusercontent.com/K1MES-VO1D/weer-app/main/termux-install.sh | bash
+weer-start   # http://localhost:8080
+```
+Optioneel met `UNSPLASH_KEY=... PORT=8080` voor het `bash`-commando. Met Termux:Boot start de app na een reboot vanzelf.
+
 ## APK bouwen
 ```
 ./build-apk.sh  # resultaat: build/weer-debug.apk
