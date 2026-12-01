@@ -16,6 +16,12 @@ fi
 git pull --ff-only
 [ -n "$CONFIG" ] && { cp "$CONFIG" www/config.js; rm -f "$CONFIG"; }
 
+# nieuwe Unsplash-key meegegeven? Dan lokaal opslaan (wordt niet gecommit)
+if [ -n "${UNSPLASH_KEY:-}" ]; then
+  printf 'window.CONFIG = { UNSPLASH_KEY: "%s" };\n' "$UNSPLASH_KEY" > www/config.js
+  echo "Unsplash-key opgeslagen."
+fi
+
 AFTER=$(git rev-parse HEAD)
 if [ "$BEFORE" = "$AFTER" ]; then
   echo "Al up-to-date ($(git rev-parse --short HEAD))."

@@ -27,6 +27,7 @@ Optioneel met `UNSPLASH_KEY=... PORT=8080` voor het `bash`-commando.
 Bijwerken naar de nieuwste versie (je Unsplash-key blijft bewaard):
 ```
 weer-update
+UNSPLASH_KEY=jouw_key weer-update   # key meteen opslaan/vervangen
 ``` Met Termux:Boot start de app na een reboot vanzelf.
 
 ## APK bouwen
