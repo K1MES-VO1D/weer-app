@@ -341,7 +341,6 @@ $("hero").addEventListener("contextmenu", (e) => e.preventDefault());
 
 $("searchBtn").onclick = () => { $("search").hidden = !$("search").hidden; $("searchInput").focus(); };
 $("locBtn").onclick = locate;
-$("menuBtn").onclick = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
 renderDots();
 document.querySelectorAll("[data-ui]").forEach((el) => { el.innerHTML = ui(el.dataset.ui); });
 

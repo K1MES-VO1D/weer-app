@@ -56,7 +56,6 @@
     '<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
 
   const U = {
-    menu: ui('<path d="M4 7h16M4 12h16M4 17h10"/>'),
     search: ui('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
     locate: ui('<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     pin: ui('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
