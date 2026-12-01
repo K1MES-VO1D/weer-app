@@ -3,24 +3,24 @@ html, body { background: #070a12; color: #fff; font-family: "Roboto", system-ui,
 #app { max-width: 480px; margin: 0 auto; min-height: 100vh; }
 
 .hero {
-  position: relative; overflow: hidden; min-height: 72vh; padding: env(safe-area-inset-top) 16px 56px;
+  position: relative; isolation: isolate; overflow: hidden; min-height: 72vh; padding: env(safe-area-inset-top) 16px 56px;
   display: flex; flex-direction: column; justify-content: space-between;
   background: linear-gradient(180deg, #2a6fd6 0%, #7fb2e8 45%, #d9c8a8 78%, #6b6f78 100%);
   transition: background .5s;
 }
-.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.5) 12%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 62%, rgba(0,0,0,.55) 100%); pointer-events: none; }
-.hero > * { position: relative; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 3; background: linear-gradient(180deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.5) 12%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 62%, rgba(0,0,0,.55) 100%); pointer-events: none; }
+.hero > * { position: relative; z-index: 4; }
+.hero > .layer { position: absolute; inset: 0; z-index: 1; background: center / cover no-repeat; will-change: transform; }
 .hero { user-select: none; -webkit-user-select: none; touch-action: pan-y; }
-.hero.photo.night::after { content: ""; position: absolute; inset: 0; background: rgba(5,15,50,.45); pointer-events: none; }
-.credit { position: absolute !important; right: 12px; bottom: 6px; font-size: 11px; opacity: .8; }
+.hero.photo.night::after { content: ""; position: absolute; inset: 0; z-index: 3; background: rgba(5,15,50,.45); pointer-events: none; }
+.credit { position: absolute !important; right: 12px; bottom: 40px; font-size: 11px; opacity: .8; }
 .hint { font-size: 12px; opacity: .75; margin-top: 6px; }
 .search input { user-select: text; -webkit-user-select: text; }
 .hero.night { background: linear-gradient(180deg, #0b1d4d 0%, #26346b 55%, #4a4a63 100%); }
 .hero.rain  { background: linear-gradient(180deg, #3c4a5c 0%, #66788c 60%, #8a8f96 100%); }
-.hero.photo { background: var(--cover) center / cover; }
 
 .topbar { display: flex; align-items: center; gap: 8px; padding-top: 14px; }
-.icon-btn {
+.icon-btn { display: grid; place-items: center; padding: 0;
   width: 44px; height: 44px; border-radius: 50%; border: 0; color: #fff; font-size: 20px;
   background: rgba(0,0,0,.35); backdrop-filter: blur(6px);
 }
@@ -46,9 +46,10 @@ html, body { background: #070a12; color: #fff; font-family: "Roboto", system-ui,
   border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255,255,255,.2); text-shadow: none;
 }
-.cond span:first-child { font-size: 24px; }
+.cond span:first-child { font-size: 30px; line-height: 0; }
 .city { font-size: 26px; font-weight: 500; margin-top: 18px; }
-.city::before { content: "📍 "; font-size: 20px; }
+.city { display: flex; align-items: center; gap: 8px; }
+.city .ui { width: 22px; height: 22px; }
 
 .panel {
   position: relative; margin-top: -32px; border-radius: 30px 30px 0 0; padding: 18px 14px 40px;
@@ -68,7 +69,7 @@ html, body { background: #070a12; color: #fff; font-family: "Roboto", system-ui,
 .minmax span:first-child b { color: #ffb36b; } .minmax span:last-child b { color: #7cc4ff; }
 .date { color: #8b95b0; font-size: 14px; }
 .today { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 18px; }
-.today span:first-child { font-size: 26px; }
+.today span:first-child { font-size: 36px; line-height: 0; }
 
 h3 { margin-bottom: 12px; font-weight: 500; color: #8b95b0; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
 
@@ -95,3 +96,13 @@ h3 { margin-bottom: 12px; font-weight: 500; color: #8b95b0; font-size: 12px; tex
 .bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); }
 .bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #7cc4ff, #ffb36b); }
 @media (prefers-reduced-motion: reduce) { .card, .current { animation: none; } }
+
+.wi { display: block; width: 1em; height: 1em; overflow: visible; }
+.icon-btn .ui { width: 22px; height: 22px; }
+.hourly span { font-size: 34px; line-height: 0; margin: 12px 0 8px; }
+.hourly em { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.hourly em .ui { width: 11px; height: 11px; }
+.details small { display: flex; align-items: center; gap: 6px; }
+.details small .ui { width: 15px; height: 15px; }
+.daily li > span:nth-child(2) { font-size: 28px; line-height: 0; }
+.details div:last-child:nth-child(odd) { grid-column: 1 / -1; }
