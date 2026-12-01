@@ -2,13 +2,14 @@
 
 Nederlandstalige weer-app (Open-Meteo, geen API-key) met een coverfoto van de gekozen plek (Wikipedia).
 
+- **Foto's:** de bolletjes bovenaan zijn andere (Unsplash-)foto's van de stad; tik erop of veeg over de cover.
 - **Locatie invullen:** houd de coverfoto lang ingedrukt, of tik op 🔍. 
 - **Mijn locatie:** tik op ◎ (GPS).
 - **Per uur** en 7-daagse voorspelling onder de cover.
 
 ## Stockfoto's per stad
 De coverfoto komt van **Unsplash** (zoekt op de ingevulde stad). Maak een gratis Access Key op
-https://unsplash.com/developers en zet die in `www/config.js` (`UNSPLASH_KEY`), of bouw met
+https://unsplash.com/developers en zet die in `www/config.js` (`UNSPLASH_KEY`, zie `config.example.js`; wordt niet gecommit), of bouw met
 `UNSPLASH_KEY=... ./build-apk.sh`. Zonder key valt de app terug op Wikipedia/Wikimedia Commons.
 
 ## Lokaal draaien
@@ -21,7 +22,12 @@ npm run serve   # http://localhost:8080
 curl -fsSL https://raw.githubusercontent.com/K1MES-VO1D/weer-app/main/termux-install.sh | bash
 weer-start   # http://localhost:8080
 ```
-Optioneel met `UNSPLASH_KEY=... PORT=8080` voor het `bash`-commando. Met Termux:Boot start de app na een reboot vanzelf.
+Optioneel met `UNSPLASH_KEY=... PORT=8080` voor het `bash`-commando.
+
+Bijwerken naar de nieuwste versie (je Unsplash-key blijft bewaard):
+```
+weer-update
+``` Met Termux:Boot start de app na een reboot vanzelf.
 
 ## APK bouwen
 ```

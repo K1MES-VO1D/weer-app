@@ -36,42 +36,45 @@ async function load(place) {
   }
 }
 
-// Foto van de plek via Wikipedia: eerst op naam, anders het dichtstbijzijnde artikel met foto.
-async function coverFor(place) {
+// Foto's van de plek: Unsplash (stockfoto's) met key, anders Wikipedia/Wikimedia Commons.
+async function coversFor(place) {
+  const list = [];
   if (place.name !== "Mijn locatie") {
-    try {
-      const u = await unsplashFor(place.name);
-      if (u) return u;
-    } catch { /* val terug op Wikipedia */ }
+    try { list.push(...await unsplashFor(place.name)); } catch { /* val terug op Wikipedia */ }
+    if (list.length) return list;
     try {
       const r = await (await fetch("https://nl.wikipedia.org/api/rest_v1/page/summary/" +
         encodeURIComponent(place.name))).json();
       const src = r.originalimage && r.originalimage.width < 4000 ? r.originalimage.source : r.thumbnail && r.thumbnail.source;
-      if (src && r.type === "standard") return { src, credit: r.title };
-    } catch { /* val terug op geosearch */ }
+      if (src && r.type === "standard") list.push({ src, credit: r.title });
+    } catch { /* ga door */ }
   }
+  try { list.push(...await geoFor(place)); } catch { /* ga door */ }
+  if (!list.length) try { list.push(...await commonsFor(place.name)); } catch { /* geen foto's */ }
+  return list.filter((c, i) => list.findIndex((o) => o.src === c.src) === i).slice(0, 5);
+}
+
+async function geoFor(place) {
   const r = await (await fetch("https://nl.wikipedia.org/w/api.php?action=query&format=json&origin=*" +
     "&generator=geosearch&ggsradius=10000&ggslimit=20&ggscoord=" + place.lat + "%7C" + place.lon +
     "&prop=pageimages&piprop=thumbnail&pithumbsize=1200")).json();
-  const pages = Object.values((r.query && r.query.pages) || {})
+  return Object.values((r.query && r.query.pages) || {})
     .filter((p) => p.thumbnail && p.thumbnail.width >= p.thumbnail.height)
-    .sort((a, b) => a.index - b.index);
-  if (pages[0]) return { src: pages[0].thumbnail.source, credit: pages[0].title };
-  return commonsFor(place.name);
+    .sort((a, b) => a.index - b.index)
+    .slice(0, 5)
+    .map((p) => ({ src: p.thumbnail.source, credit: p.title }));
 }
 
-// Unsplash (stockfoto's): vereist een gratis Access Key in www/config.js.
+// Unsplash: vereist een gratis Access Key in www/config.js.
 async function unsplashFor(name) {
   const key = window.CONFIG && window.CONFIG.UNSPLASH_KEY;
-  if (!key) return null;
-  const r = await (await fetch("https://api.unsplash.com/search/photos?per_page=1&orientation=portrait&query=" +
+  if (!key) return [];
+  const r = await (await fetch("https://api.unsplash.com/search/photos?per_page=5&orientation=portrait&query=" +
     encodeURIComponent(name + " city"), { headers: { Authorization: "Client-ID " + key } })).json();
-  const p = r.results && r.results[0];
-  if (!p) return null;
-  // Unsplash-richtlijnen: download melden en fotograaf vermelden
-  fetch(p.links.download_location, { headers: { Authorization: "Client-ID " + key } }).catch(() => {});
-  return { src: p.urls.regular, credit: p.user.name, source: "Unsplash",
-    url: p.user.links.html + "?utm_source=weer_app&utm_medium=referral" };
+  return (r.results || []).map((p) => ({
+    src: p.urls.regular, credit: p.user.name, source: "Unsplash", download: p.links.download_location,
+    url: p.user.links.html + "?utm_source=weer_app&utm_medium=referral",
+  }));
 }
 
 // Laatste redmiddel: vrij te gebruiken foto's van Wikimedia Commons (liggend, JPEG).
@@ -79,54 +82,79 @@ async function commonsFor(name) {
   const r = await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*" +
     "&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=" + encodeURIComponent(name + " filetype:bitmap") +
     "&prop=imageinfo&iiprop=url&iiurlwidth=1200")).json();
-  const hit = Object.values((r.query && r.query.pages) || {})
+  return Object.values((r.query && r.query.pages) || {})
     .filter((p) => p.imageinfo && /\.jpe?g$/i.test(p.title) && p.imageinfo[0].thumbwidth >= p.imageinfo[0].thumbheight)
-    .sort((a, b) => a.index - b.index)[0];
-  return hit ? { src: hit.imageinfo[0].thumburl, credit: name } : null;
+    .sort((a, b) => a.index - b.index)
+    .slice(0, 5)
+    .map((p) => ({ src: p.imageinfo[0].thumburl, credit: name }));
 }
 
-// Bokeh-lichtcirkels over de cover
-function makeBokeh() {
-  const box = $("bokeh");
-  for (let i = 0; i < 14; i++) {
-    const el = document.createElement("i"), size = 30 + Math.random() * 90;
-    el.style.cssText = "width:" + size + "px;height:" + size + "px;left:" + Math.random() * 100 + "%;top:" +
-      Math.random() * 85 + "%;--o:" + (0.25 + Math.random() * 0.4) + ";--d:" + (6 + Math.random() * 8) +
-      "s;--x:" + (Math.random() * 40 - 20) + "px;--y:" + (Math.random() * 40 - 20) + "px;animation-delay:-" +
-      Math.random() * 8 + "s";
-    box.appendChild(el);
+let covers = [], coverIdx = 0, coverToken = 0;
+
+function renderDots() {
+  const box = $("dots");
+  box.innerHTML = "";
+  for (let i = 0; i < Math.max(covers.length, 1); i++) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Foto " + (i + 1));
+    b.className = i === coverIdx ? "on" : "";
+    b.onclick = () => showCover(i);
+    box.appendChild(b);
   }
 }
-makeBokeh();
 
-let coverToken = 0;
+function clearCover() {
+  covers = []; coverIdx = 0;
+  $("hero").style.removeProperty("--cover");
+  $("hero").classList.remove("photo");
+  $("credit").textContent = "";
+  renderDots();
+}
+
 async function loadCover(place) {
-  const token = ++coverToken, hero = $("hero");
+  const token = ++coverToken;
+  let list = [];
+  try { list = await coversFor(place); } catch { /* geen foto's */ }
+  if (token !== coverToken) return;
+  if (!list.length) return clearCover();
+  covers = list; coverIdx = 0;
+  renderDots();
+  showCover(0);
+}
+
+async function showCover(i) {
+  const token = ++coverToken, cover = covers[i];
+  if (!cover) return;
   try {
-    const cover = await coverFor(place);
-    if (token !== coverToken) return;
-    if (!cover) throw new Error("geen foto");
-    await new Promise((ok, err) => { const i = new Image(); i.onload = ok; i.onerror = err; i.src = cover.src; });
-    if (token !== coverToken) return;
-    hero.style.setProperty("--cover", "url('" + cover.src + "')");
-    hero.classList.add("photo");
-    const credit = $("credit");
-    credit.textContent = "";
-    if (cover.url) {
-      const a = document.createElement("a");
-      a.href = cover.url; a.target = "_blank"; a.rel = "noopener"; a.style.color = "inherit";
-      a.textContent = cover.credit;
-      credit.append("Foto: ", a, " / " + cover.source);
-    } else {
-      credit.textContent = "© Wikipedia · " + cover.credit;
-    }
+    await new Promise((ok, err) => { const img = new Image(); img.onload = ok; img.onerror = err; img.src = cover.src; });
   } catch {
     if (token !== coverToken) return;
-    hero.style.removeProperty("--cover");
-    hero.classList.remove("photo");
-    $("credit").textContent = "";
+    covers.splice(i, 1);
+    if (!covers.length) return clearCover();
+    renderDots();
+    return showCover(Math.min(i, covers.length - 1));
+  }
+  if (token !== coverToken) return;
+  coverIdx = i;
+  $("hero").style.setProperty("--cover", "url('" + cover.src + "')");
+  $("hero").classList.add("photo");
+  [...$("dots").children].forEach((b, k) => b.classList.toggle("on", k === i));
+
+  const credit = $("credit");
+  credit.textContent = "";
+  if (cover.url) {
+    const a = document.createElement("a");
+    a.href = cover.url; a.target = "_blank"; a.rel = "noopener"; a.style.color = "inherit";
+    a.textContent = cover.credit;
+    credit.append("Foto: ", a, " / " + cover.source);
+    // Unsplash-richtlijnen: gebruik van de foto melden
+    fetch(cover.download, { headers: { Authorization: "Client-ID " + window.CONFIG.UNSPLASH_KEY } }).catch(() => {});
+  } else {
+    credit.textContent = "© Wikipedia · " + cover.credit;
   }
 }
+
+const stepCover = (dir) => covers.length > 1 && showCover((coverIdx + dir + covers.length) % covers.length);
 
 function render(d) {
   const c = d.current, [text, dayIcon, nightIcon, rainy] = info(c.weather_code);
@@ -212,20 +240,30 @@ function openSearch() {
 }
 
 // Lang indrukken op de coverfoto opent het invulveld voor de locatie.
-let press;
+let press, start;
 const cancelPress = () => clearTimeout(press);
 $("hero").addEventListener("pointerdown", (e) => {
   if (e.target.closest("button, .search")) return;
-  const x = e.clientX, y = e.clientY;
-  press = setTimeout(() => { if (navigator.vibrate) navigator.vibrate(30); openSearch(); }, 600);
-  $("hero").onpointermove = (m) => { if (Math.hypot(m.clientX - x, m.clientY - y) > 10) cancelPress(); };
+  start = { x: e.clientX, y: e.clientY };
+  press = setTimeout(() => { start = null; if (navigator.vibrate) navigator.vibrate(30); openSearch(); }, 600);
+  $("hero").onpointermove = (m) => {
+    if (start && Math.hypot(m.clientX - start.x, m.clientY - start.y) > 10) cancelPress();
+  };
 });
-["pointerup", "pointercancel", "pointerleave"].forEach((ev) => $("hero").addEventListener(ev, cancelPress));
+// Veeg links/rechts voor een andere foto
+$("hero").addEventListener("pointerup", (e) => {
+  cancelPress();
+  if (!start) return;
+  const dx = e.clientX - start.x, dy = e.clientY - start.y;
+  start = null;
+  if (Math.abs(dx) > 50 && Math.abs(dy) < 60) stepCover(dx < 0 ? 1 : -1);
+});
+["pointercancel", "pointerleave"].forEach((ev) => $("hero").addEventListener(ev, () => { cancelPress(); start = null; }));
 $("hero").addEventListener("contextmenu", (e) => e.preventDefault());
 
 $("searchBtn").onclick = () => { $("search").hidden = !$("search").hidden; $("searchInput").focus(); };
 $("locBtn").onclick = locate;
 $("menuBtn").onclick = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-$("dots").innerHTML = "<i class='on'></i><i></i><i></i><i></i><i></i>";
+renderDots();
 
 load(saved());
