@@ -35,3 +35,6 @@ UNSPLASH_KEY=jouw_key weer-update   # key meteen opslaan/vervangen
 ./build-apk.sh  # resultaat: build/weer-debug.apk
 ```
 Het script controleert Node/JDK 17–21, downloadt zo nodig de Android SDK, genereert het Capacitor Android-project en draait Gradle.
+
+### Via GitHub Actions
+De workflow `.github/workflows/build-apk.yml` bouwt de APK in de cloud: tabblad **Actions → Build Android APK → Run workflow**, daarna download je `weer-debug-apk` onder *Artifacts*. Bij een tag (`git tag v1.0 && git push --tags`) komt de APK ook bij de **Releases**. Optioneel: zet je Unsplash-key als repository-secret `UNSPLASH_KEY`.
