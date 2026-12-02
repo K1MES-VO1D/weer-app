@@ -213,6 +213,7 @@ function render(d) {
   $("condText").textContent = text;
   $("condIcon").innerHTML = wi(c.is_day ? dayIcon : nightIcon);
   const photo = $("hero").classList.contains("photo");
+  window.setWeatherFx && setWeatherFx(c.weather_code, !c.is_day);
   $("hero").className = "hero" + (photo ? " photo" : "") + (!c.is_day ? " night" : rainy ? " rain" : "");
 
   const t = d.daily;

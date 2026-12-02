@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1d4d">
+  <meta name="theme-color" content="#000000">
   <title>Weer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&family=Space+Mono:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,6 +15,7 @@
     <section class="hero" id="hero">
       <div class="layer" id="layer0"></div>
       <div class="layer" id="layer1"></div>
+      <canvas id="fx" aria-hidden="true"></canvas>
       <header class="topbar">
         <span class="icon-btn" style="visibility:hidden" aria-hidden="true"></span>
         <span class="icon-btn" style="visibility:hidden" aria-hidden="true"></span>
@@ -63,6 +67,7 @@
     </section>
   </main>
   <script src="icons.js"></script>
+  <script src="fx.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
